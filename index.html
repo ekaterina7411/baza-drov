@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Продажа колотых дров с доставкой. Калькулятор стоимости, выгодные цены от 4 000 ₽ за куб. Заказ через Telegram-бота.">
+    <title>База Дров - Дрова покупают тут</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: Georgia, serif;
+            min-height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+                        url('drova.jpg') center / cover fixed;
+            color: #fff;
+        }
+        header {
+            position: relative;
+            height: clamp(150px, 24.6vw, 640px);
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+        }
+        header img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
+        nav.actions {
+            text-align: center;
+            padding: 35px 10px 10px;
+            position: relative;
+            z-index: 3;
+        }
+        .btn {
+            display: inline-block;
+            margin: 8px 6px;
+            padding: 14px 34px;
+            font-size: 1.15em;
+            letter-spacing: 1px;
+            color: #2b1a0e;
+            text-decoration: none;
+            background: linear-gradient(180deg, #c49a66 0%, #a97c48 55%, #8f6435 100%);
+            border: 3px solid #5f4020;
+            border-radius: 6px;
+            box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.35),
+                        inset 0 -3px 5px rgba(0, 0, 0, 0.25),
+                        0 4px 10px rgba(0, 0, 0, 0.35);
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.35),
+                        inset 0 -3px 5px rgba(0, 0, 0, 0.25),
+                        0 6px 15px rgba(0, 0, 0, 0.45);
+        }
+        main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px 60px;
+            text-align: center;
+        }
+        h2 {
+            font-size: 2.6em;
+            letter-spacing: 3px;
+            color: #fff;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.8);
+        }
+        .sub {
+            font-size: 1.3em;
+            color: #f5e6d3;
+            margin-bottom: 40px;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.8);
+        }
+        table.calc {
+            margin: 0 auto 45px;
+            border-collapse: collapse;
+            font-size: 1.35em;
+            min-width: 320px;
+            width: 100%;
+            max-width: 500px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .calc td {
+            padding: 14px 28px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+        .calc td:last-child {
+            text-align: right;
+            font-weight: bold;
+            color: #ffd89b;
+        }
+        .calc tr.highlight td { background: rgba(160, 82, 29, 0.4); }
+        .pick-title {
+            font-size: 1.4em;
+            color: #ffd89b;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.8);
+        }
+        .length-cards {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 45px;
+        }
+        .length-card {
+            position: relative;
+            flex: 1 1 220px;
+            max-width: 260px;
+            padding: 0;
+            border: 3px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fff;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+        }
+        .length-card img { width: 100%; display: block; }
+        .length-card:hover { transform: translateY(-4px); border-color: #a97c48; }
+        .length-card.selected {
+            border-color: #ffd89b;
+            box-shadow: 0 0 0 3px rgba(255, 216, 155, 0.5),
+                        0 8px 20px rgba(0, 0, 0, 0.45);
+        }
+        .length-card .check {
+            position: absolute;
+            top: 10px; right: 10px;
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            background: #ffd89b;
+            color: #2b1a0e;
+            font-weight: bold;
+            font-size: 1.1em;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+        }
+        .length-card.selected .check { display: flex; }
+        .calculator {
+            max-width: 500px;
+            margin: 0 auto 50px;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+        }
+        .calculator h3 {
+            font-size: 1.8em;
+            color: #ffd89b;
+            margin-bottom: 25px;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.8);
+        }
+        .calc-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .calc-row label { font-size: 1.2em; color: #f5e6d3; white-space: nowrap; }
+        .calc-row input[type="number"] {
+            width: 120px;
+            padding: 10px;
+            font-size: 1.2em;
+            border: 2px solid #a97c48;
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .calc-row input[type="number"]:focus { border-color: #ffd89b; }
+        .calc-row input[type="range"] {
+            flex: 1;
+            height: 8px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+        }
+        .calc-row input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px; height: 24px;
+            background: #a97c48;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #5f4020;
+            transition: background 0.2s;
+        }
+        .calc-row input[type="range"]::-webkit-slider-thumb:hover { background: #c49a66; }
+        .calc-result {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(255, 255, 255, 0.2);
+        }
+        .calc-result p { font-size: 1.3em; color: #f5e6d3; margin-bottom: 10px; }
+        .calc-result .total {
+            font-size: 2.2em;
+            font-weight: bold;
+            color: #ffd89b;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.8);
+        }
+        .bot-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 16px 40px;
+            background: linear-gradient(135deg, #0088cc, #005f8f);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 136, 204, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .bot-btn:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(0, 136, 204, 0.6); }
+        .delivery-band { padding: 60px 20px; text-align: center; background: rgba(0, 0, 0, 0.3); }
+        .delivery {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9);
+        }
+        #contacts { text-align: center; padding: 50px 20px 70px; }
+        #contacts p {
+            font-size: 1.25em;
+            color: #f5e6d3;
+            margin: 10px 0;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.8);
+        }
+        #contacts .phone {
+            font-size: 1.6em;
+            font-weight: bold;
+            color: #ffd89b;
+            text-decoration: none;
+            display: inline-block;
+            margin: 10px 0;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.8);
+        }
+        #contacts .phone:hover { color: #fff; }
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: #a97c48;
+            color: #fff;
+            border: 2px solid #5f4020;
+            border-radius: 50%;
+            font-size: 1.8em;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            transition: opacity 0.3s, transform 0.2s, background 0.2s;
+            z-index: 100;
+        }
+        .scroll-top:hover { transform: translateY(-4px); background: #c49a66; }
+        .scroll-top.visible { display: flex; }
+        @media (max-width: 600px) {
+            .calc-row { flex-direction: column; align-items: stretch; }
+            .calc-row input[type="number"] { width: 100%; }
+            .calc-row input[type="range"] { margin: 10px 0; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="logo.jpg" alt="База Дров — логотип">
+    </header>
+
+    <nav class="actions">
+        <a class="btn" href="#prices">Заказать</a>
+        <a class="btn" href="#delivery">Доставка</a>
+        <a class="btn" href="#contacts">Контакты</a>
+    </nav>
+
+    <main id="prices">
+        <h2>Дрова колотые</h2>
+        <p class="sub">4 000 ₽ за куб — любая длина</p>
+
+        <table class="calc">
+            <tr><td>1 куб</td><td>4 000 ₽</td></tr>
+            <tr><td>1,5 куба</td><td>6 000 ₽</td></tr>
+            <tr><td>2 куба</td><td>8 000 ₽</td></tr>
+            <tr class="highlight"><td>2,5 куба (Газель)</td><td>10 000 ₽</td></tr>
+            <tr><td>3 куба</td><td>12 000 ₽</td></tr>
+            <tr><td>5 кубов</td><td>20 000 ₽</td></tr>
+        </table>
+
+        <p class="pick-title">Выберите длину полена</p>
+        <div class="length-cards" id="lengthCards">
+            <button class="length-card selected" data-length="20-25 см">
+                <img src="20-25.jpg" alt="Дрова длиной 20-25 см">
+                <span class="check">✓</span>
+            </button>
+            <button class="length-card" data-length="30-40 см">
+                <img src="30-40.jpg" alt="Дрова длиной 30-40 см">
+                <span class="check">✓</span>
+            </button>
+            <button class="length-card" data-length="50-55 см">
+                <img src="50-55.jpg" alt="Дрова длиной 50-55 см">
+                <span class="check">✓</span>
+            </button>
+        </div>
+
+        <div class="calculator">
+            <h3>🧮 Калькулятор</h3>
+            <div class="calc-row">
+                <label for="volumeInput">Кубы:</label>
+                <input type="range" id="volume" min="1" max="100" step="1" value="1" aria-label="Объем дров в кубах">
+                <input type="number" id="volumeInput" min="1" max="100" step="1" value="1" inputmode="numeric" aria-label="Введите объем вручную">
+            </div>
+            <div class="calc-result">
+                <p>Итого:</p>
+                <div class="total" id="totalPrice">4 000 ₽</div>
+            </div>
+            <a href="https://t.me/your_bot_username" target="_blank" rel="noopener noreferrer" class="bot-btn">
+                🤖 Оформить через Telegram-бота
+            </a>
+        </div>
+    </main>
+
+    <section id="delivery" class="delivery-band">
+        <p class="delivery">🚛 Доставка оплачивается отдельно — стоимость рассчитывается по адресу</p>
+    </section>
+
+    <section id="contacts">
+        <h2>Контакты</h2>
+        <p>📞 <a class="phone" href="tel:+79124018220">8 (912) 401-82-20</a></p>
+        <p>👤 Денис</p>
+        <p>🕐 Работаем ежедневно с 8:00 до 20:00</p>
+    </section>
+
+    <button class="scroll-top" id="scrollTop" aria-label="Прокрутить наверх">↑</button>
+
+    <script>
+        const pricePerCube = 4000;
+        const volumeSlider = document.getElementById('volume');
+        const volumeInput = document.getElementById('volumeInput');
+        const totalPrice = document.getElementById('totalPrice');
+
+        function updatePrice(volume) {
+            const total = volume * pricePerCube;
+            totalPrice.textContent = total.toLocaleString('ru-RU') + ' ₽';
+        }
+
+        volumeSlider.addEventListener('input', function() {
+            volumeInput.value = this.value;
+            updatePrice(parseFloat(this.value));
+        });
+
+        volumeInput.addEventListener('input', function() {
+            let val = parseFloat(this.value);
+            if (isNaN(val)) val = 1;
+            val = Math.min(Math.max(val, 1), 100);
+            this.value = val;
+            volumeSlider.value = val;
+            updatePrice(val);
+        });
+
+        let selectedLength = '20-25 см';
+        const cards = document.querySelectorAll('.length-card');
+        cards.forEach(card => {
+            card.addEventListener('click', function() {
+                cards.forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedLength = this.dataset.length;
+            });
+        });
+
+        updatePrice(1);
+
+        const scrollTopBtn = document.getElementById('scrollTop');
+
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 400) {
+                scrollTopBtn.classList.add('visible');
+            } else {
+                scrollTopBtn.classList.remove('visible');
+            }
+        });
+
+        scrollTopBtn.addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
